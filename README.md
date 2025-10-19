@@ -31,7 +31,8 @@ Jalankan kubectl apply untuk manifest deployment dan service
 kubectl -n app apply -f deployment.yaml 
 kubectl -n app apply -f service.yaml 
 ```
-
+![alt text](image-1.png)
+![alt text](image-3.png)
 ---
 
 ### 2. Deploy metrics server dan HPA
@@ -47,7 +48,7 @@ Deploy metrics server di namespace `kube-system`:
 ```bash
 kubectl apply -f hpa.yaml
 ```
-
+![alt text](image-2.png)
 ---
 
 ### 3. Deploy KEDA untuk autoscaller berdasarkan total req masuk
@@ -57,7 +58,7 @@ Deploy KEDA:
 ```bash
 kubectl apply -f https://github.com/kedacore/keda/releases/latest/download/keda-2.18.0.yaml```
 ```
-
+![alt text](image-4.png)
 set Threshold KEDA:
 
 ```bash
@@ -75,7 +76,7 @@ curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bas
 helm repo add grafana https://grafana.github.io/helm-charts
 helm install loki grafana/loki-stack -n logging
 ```
-
+![alt text](image-6.png)
 ### 5. Deploy Grafana
 
 Deploy Grafana di namespace `monitoring`:
@@ -91,7 +92,7 @@ Pastikan pod Grafana berjalan dan set alert:
 kubectl get pods -n monitoring
 kubectl apply -f rule.yaml
 ```
-
+![alt text](image-5.png)
 ---
 
 ### 6. Konfigurasi Data Source Grafana
@@ -103,7 +104,5 @@ Default credentials:
 username: admin
 password: password
 ```
-
-Klik **Save & Test**
 
 ---
