@@ -1,40 +1,99 @@
+## Application Build and Push to ECR
+
+### 1. Create app and Dockerfile
+
+Jalankan npm install dan build app
+
+```bash
+npm install
+docker build -t dnhs/app-test:latest
+docker login
+docker push 
+```
+URL Image: https://hub.docker.com/repository/docker/dnhs/app-test/tags
+---
+
 ## Deployment Steps
 
-### 1. Namespace
+### 1. Create Namespace dan apply manifest untuk app
 
 Buat dua namespace terpisah:
 
 ```bash
 kubectl create namespace logging
 kubectl create namespace monitoring
+kubectl create namespace app
+```
+
+Jalankan kubectl apply untuk manifest deployment dan service
+
+```bash
+kubectl -n app apply -f deployment.yaml 
+kubectl -n app apply -f service.yaml 
 ```
 
 ---
 
-### 2. Deploy Loki dan Promtail
+### 2. Deploy metrics server dan HPA
+
+Deploy metrics server di namespace `kube-system`:
+
+```bash
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+```
+
+Deploy metrics server di namespace `kube-system`:
+
+```bash
+kubectl apply -f hpa.yaml
+```
+
+---
+
+### 3. Deploy KEDA untuk autoscaller berdasarkan total req masuk
+
+Deploy KEDA:
+
+```bash
+kubectl apply -f https://github.com/kedacore/keda/releases/latest/download/keda-2.18.0.yaml```
+
+set Threshold KEDA:
+
+```bash
+kubectl apply -f keda.yaml
+```
+
+---
+
+### 4. Deploy Loki dan Promtail
 
 Deploy Loki dan Promtail di namespace `logging`:
 
 ```bash
-kubectl apply -f loki-stack.yaml -n logging
+curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash
+helm repo add grafana https://grafana.github.io/helm-charts
+helm install loki grafana/loki-stack -n logging
 ```
 
-### 3. Deploy Grafana
+### 5. Deploy Grafana
 
 Deploy Grafana di namespace `monitoring`:
 
 ```bash
-kubectl apply -f grafana.yaml -n monitoring
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm install prometheus prometheus-community/kube-prometheus-stack -n monitoring
 ```
 
-Pastikan pod Grafana berjalan:
+Pastikan pod Grafana berjalan dan set alert:
 ```bash
 kubectl get pods -n monitoring
+kubectl apply -f rule.yaml
 ```
 
 ---
 
-### 4. Konfigurasi Data Source Grafana
+### 6. Konfigurasi Data Source Grafana
 
 Masuk ke UI Grafana (`http://localhost:3000`)  
 Default credentials:
