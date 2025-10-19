@@ -1,0 +1,15 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: app-scaledobject
+spec:
+  scaleTargetRef:
+    name: webapp
+  minReplicaCount: 2
+  maxReplicaCount: 5
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-server.monitoring.svc.cluster.local
+        metricName: sum(rate(http_requests_total[1m])) by (pod)
+        threshold: "50"

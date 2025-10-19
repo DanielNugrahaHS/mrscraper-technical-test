@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: app.rules
+    rules:
+    - alert: appHighCPU
+      expr: sum(rate(container_cpu_usage_seconds_total{pod=~"app-.*"}[2m])) * 100 > 80
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage on webapp pods"
+        description: "CPU > 80% for more than 2 minutes"
