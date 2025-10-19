@@ -56,6 +56,7 @@ Deploy KEDA:
 
 ```bash
 kubectl apply -f https://github.com/kedacore/keda/releases/latest/download/keda-2.18.0.yaml```
+```
 
 set Threshold KEDA:
 
